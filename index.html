@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Explorers of the Void — Solar System Dashboard</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+/* ── BASE THEME ────────────────────────────────────────────── */
+body {
+  background-color: #000000; /* Set background to black */
+  color: #ffffff;
+  margin: 0;
+  overflow-x: hidden;
+}
+
+/* ── DASHBOARD ────────────────────────────────────────────── */
+.dash-hero {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 100px 40px 60px;
+  text-align: center;
+}
+
+.dash-hero__eyebrow {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: .35em;
+  color: var(--dim, #888);
+  text-transform: uppercase;
+  margin-bottom: 28px;
+  animation: fade-up .8s ease both;
+}
+
+.dash-hero__title {
+  font-family: var(--font-hd);
+  font-size: clamp(64px, 12vw, 160px);
+  line-height: .88;
+  color: #ffffff; /* Adjusted for better contrast on black */
+  letter-spacing: .02em;
+  text-shadow: 0 0 140px rgba(120,80,255,.3);
+  margin-bottom: 12px;
+  animation: fade-up .9s .1s ease both;
+}
+
+.dash-hero__title em {
+  display: block;
+  font-style: normal;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(255,255,255,.22);
+}
+
+.dash-hero__sub {
+  max-width: 500px;
+  font-size: 14px;
+  color: var(--dim, #888);
+  margin-bottom: 70px;
+  animation: fade-up 1s .2s ease both;
+}
+
+/* Orrery decorative ring */
+.orrery-ring {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid var(--border, rgba(255,255,255,0.1));
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.orrery-ring:nth-child(1) { width: 340px; height: 340px; }
+.orrery-ring:nth-child(2) { width: 520px; height: 520px; }
+.orrery-ring:nth-child(3) { width: 720px; height: 720px; }
+
+/* Planet grid */
+.planet-grid {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+  max-width: 1140px;
+  margin: 0 auto;
+  padding: 0 40px 80px;
+  animation: fade-up 1s .35s ease both;
+}
+
+.planet-card {
+  display: block;
+  text-decoration: none;
+  background: var(--panel, rgba(255,255,255,0.03));
+  border: 1px solid var(--border, rgba(255,255,255,0.1));
+  border-radius: 18px;
+  padding: 32px 24px 26px;
+  cursor: pointer;
+  transition: border-color .3s, background .3s, transform .3s;
+  position: relative;
+  overflow: hidden;
+}
+
+.planet-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  opacity: 0;
+  transition: opacity .3s;
+}
+
+.planet-card:hover {
+  border-color: rgba(255,255,255,.18);
+  background: rgba(255,255,255,.07);
+  transform: translateY(-4px);
+}
+
+.planet-card:hover::before { opacity: 1; }
+
+/* Card planet sphere */
+.card-sphere-wrap {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 22px;
+  height: 100px;
+  align-items: center;
+}
+
+.card-sphere {
+  border-radius: 50%;
+  position: relative;
+  animation: float 5s ease-in-out infinite;
+  flex-shrink: 0;
+}
+
+.card-sphere::after {
+  content: '';
+  position: absolute;
+  inset: -30%;
+  border-radius: 50%;
+  animation: pulse-glow 4s ease-in-out infinite;
+}
+
+.card-sphere__spin {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  overflow: hidden;
+}
+.card-sphere__spin::before {
+  content: '';
+  position: absolute;
+  inset: -50%;
+  animation: spin 18s linear infinite;
+}
+
+/* Sphere colours per planet */
+.sphere--mercury {
+  width: 54px; height: 54px;
+  background: radial-gradient(circle at 33% 33%, #c8c8c8 0%, #7a7a7a 55%, #2a2a2a 100%);
+  box-shadow: inset -10px -8px 22px rgba(0,0,0,.7), inset 5px 4px 14px rgba(255,255,255,.15);
+}
+.sphere--mercury::after { background: radial-gradient(circle, rgba(180,160,140,.15) 0%, transparent 70%); }
+
+.sphere--venus {
+  width: 68px; height: 68px;
+  background: radial-gradient(circle at 33% 33%, #ffe090 0%, #d4a030 45%, #7a4000 100%);
+  box-shadow: inset -14px -10px 30px rgba(0,0,0,.6), inset 7px 5px 18px rgba(255,230,130,.2);
+}
+.sphere--venus::after { background: radial-gradient(circle, rgba(255,210,60,.2) 0%, transparent 70%); }
+.sphere--venus { animation-delay: -.8s; }
+
+.sphere--earth {
+  width: 72px; height: 72px;
+  background: radial-gradient(circle at 33% 33%, #4ab8ff 0%, #1464c8 35%, #0a4080 55%, #187838 75%, #0a4820 100%);
+  box-shadow: inset -14px -10px 30px rgba(0,0,0,.6), inset 7px 5px 18px rgba(80,180,255,.18);
+}
+.sphere--earth::after { background: radial-gradient(circle, rgba(60,140,255,.25) 0%, transparent 70%); }
+.sphere--earth { animation-delay: -1.6s; }
+
+.sphere--mars {
+  width: 62px; height: 62px;
+  background: radial-gradient(circle at 33% 33%, #e47a50 0%, #b03820 45%, #5a0808 100%);
+  box-shadow: inset -12px -9px 26px rgba(0,0,0,.65), inset 6px 5px 16px rgba(255,120,60,.18);
+}
+.sphere--mars::after { background: radial-gradient(circle, rgba(210,80,40,.2) 0%, transparent 70%); }
+.sphere--mars { animation-delay: -2.4s; }
+
+.sphere--jupiter {
+  width: 92px; height: 92px;
+  background: radial-gradient(circle at 33% 33%, #e0c890 0%, #b88040 30%, #987030 55%, #c8a060 70%, #7a5030 100%);
+  box-shadow: inset -18px -14px 40px rgba(0,0,0,.55), inset 9px 7px 22px rgba(240,200,120,.18);
+}
+.sphere--jupiter::after { background: radial-gradient(circle, rgba(190,140,60,.18) 0%, transparent 70%); }
+.sphere--jupiter { animation-delay: -3.2s; }
+.sphere--jupiter .card-sphere__spin::before { animation-duration: 10s; }
+
+.sphere--saturn {
+  width: 78px; height: 78px;
+  background: radial-gradient(circle at 33% 33%, #f0d898 0%, #c8a040 30%, #906820 65%, #6a4818 100%);
+  box-shadow: inset -15px -11px 34px rgba(0,0,0,.58), inset 8px 6px 20px rgba(250,220,130,.18);
+}
+.sphere--saturn::after { background: radial-gradient(circle, rgba(200,160,60,.18) 0%, transparent 70%); }
+.sphere--saturn { animation-delay: -4s; }
+
+.sphere--uranus {
+  width: 70px; height: 70px;
+  background: radial-gradient(circle at 33% 33%, #90e8e8 0%, #40b8c8 40%, #186880 70%, #0a3848 100%);
+  box-shadow: inset -14px -10px 30px rgba(0,0,0,.6), inset 7px 5px 18px rgba(100,220,230,.18);
+}
+.sphere--uranus::after { background: radial-gradient(circle, rgba(60,180,200,.22) 0%, transparent 70%); }
+.sphere--uranus { animation-delay: -4.8s; }
+
+.sphere--neptune {
+  width: 68px; height: 68px;
+  background: radial-gradient(circle at 33% 33%, #70a0ff 0%, #2050d8 35%, #0828a0 65%, #06104a 100%);
+  box-shadow: inset -13px -10px 28px rgba(0,0,0,.65), inset 7px 5px 18px rgba(70,110,255,.18);
+}
+.sphere--neptune::after { background: radial-gradient(circle, rgba(50,90,255,.25) 0%, transparent 70%); }
+.sphere--neptune { animation-delay: -5.6s; }
+
+/* Card text */
+.card__number {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: .25em;
+  color: var(--dim, #888);
+  margin-bottom: 6px;
+}
+
+.card__name {
+  font-family: var(--font-hd);
+  font-size: 32px;
+  color: #fff;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+
+.card__type {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: .15em;
+  color: var(--dim, #888);
+  text-transform: uppercase;
+  margin-bottom: 14px;
+}
+
+.card__distance {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--accent, #4ab8ff);
+  opacity: .7;
+}
+
+.card__arrow {
+  position: absolute;
+  bottom: 24px; right: 22px;
+  font-family: var(--font-mono);
+  font-size: 18px;
+  color: var(--dim, #888);
+  transition: color .25s, transform .25s;
+}
+
+.planet-card:hover .card__arrow {
+  color: var(--accent, #4ab8ff);
+  transform: translate(3px, -3px);
+}
+
+/* Glow color tints per card */
+#card-mercury:hover { box-shadow: 0 20px 60px rgba(150,150,150,.08); }
+#card-venus:hover   { box-shadow: 0 20px 60px rgba(220,160,40,.08); }
+#card-earth:hover   { box-shadow: 0 20px 60px rgba(40,140,255,.1); }
+#card-mars:hover    { box-shadow: 0 20px 60px rgba(200,70,40,.1); }
+#card-jupiter:hover { box-shadow: 0 20px 60px rgba(190,140,60,.08); }
+#card-saturn:hover  { box-shadow: 0 20px 60px rgba(200,160,50,.08); }
+#card-uranus:hover  { box-shadow: 0 20px 60px rgba(60,180,200,.1); }
+#card-neptune:hover { box-shadow: 0 20px 60px rgba(50,90,255,.1); }
+
+/* Stats strip */
+.stats-strip {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  gap: 60px;
+  padding: 36px 40px 70px;
+  border-top: 1px solid var(--border, rgba(255,255,255,0.1));
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.stat { text-align: center; }
+.stat__val {
+  font-family: var(--font-hd);
+  font-size: 42px;
+  color: #fff;
+  line-height: 1;
+}
+.stat__label {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: .22em;
+  color: var(--dim, #888);
+  text-transform: uppercase;
+  margin-top: 6px;
+}
+
+@media (max-width: 900px) {
+  .planet-grid { grid-template-columns: repeat(2, 1fr); padding: 0 20px 60px; }
+  .dash-hero { padding-top: 80px; }
+  .stats-strip { gap: 30px; flex-wrap: wrap; }
+}
+@media (max-width: 500px) {
+  .planet-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
+}
+
+/* Animations */
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+</style>
+</head>
+<body>
+
+<nav class="topnav" style="display: flex; justify-content: space-between; align-items: center; padding: 20px 40px; border-bottom: 1px solid rgba(255,255,255,0.05);">
+  <a class="topnav__logo" href="index.html" style="text-decoration: none; color: white; font-weight: bold;">Explorers <span style="color: var(--accent, #4ab8ff);">of the Void</span></a>
+  <span style="font-family:var(--font-mono);font-size:10px;letter-spacing:.2em;color:#888;text-transform:uppercase;">Solar System &nbsp;·&nbsp; 8 Worlds</span>
+</nav>
+
+<section class="dash-hero">
+  <p class="dash-hero__eyebrow">Solar System Encyclopedia &nbsp;/&nbsp; Mission Control</p>
+  <h1 class="dash-hero__title">
+    Explorers
+    <em>of the</em>
+    Void
+  </h1>
+  <p class="dash-hero__sub">Eight worlds, one star. Select a planet below to begin your exploration.</p>
+</section>
+
+<section class="planet-grid">
+
+  <a class="planet-card" id="card-mercury" href="mercury.html">
+    <div class="card-sphere-wrap">
+      <div class="card-sphere sphere--mercury"><div class="card-sphere__spin"></div></div>
+    </div>
+    <p class="card__number">01</p>
+    <h2 class="card__name">Mercury</h2>
+    <p class="card__type">Terrestrial</p>
+    <p class="card__distance">57.9M km from Sun</p>
+    <span class="card__arrow">↗</span>
+  </a>
+
+  <a class="planet-card" id="card-venus" href="venus.html">
+    <div class="card-sphere-wrap">
+      <div class="card-sphere sphere--venus"><div class="card-sphere__spin"></div></div>
+    </div>
+    <p class="card__number">02</p>
+    <h2 class="card__name">Venus</h2>
+    <p class="card__type">Terrestrial</p>
+    <p class="card__distance">108.2M km from Sun</p>
+    <span class="card__arrow">↗</span>
+  </a>
+
+  <a class="planet-card" id="card-earth" href="earth.html">
+    <div class="card-sphere-wrap">
+      <div class="card-sphere sphere--earth"><div class="card-sphere__spin"></div></div>
+    </div>
+    <p class="card__number">03</p>
+    <h2 class="card__name">Earth</h2>
+    <p class="card__type">Terrestrial</p>
+    <p class="card__distance">149.6M km from Sun</p>
+    <span class="card__arrow">↗</span>
+  </a>
+
+  <a class="planet-card" id="card-mars" href="mars.html">
+    <div class="card-sphere-wrap">
+      <div class="card-sphere sphere--mars"><div class="card-sphere__spin"></div></div>
+    </div>
+    <p class="card__number">04</p>
+    <h2 class="card__name">Mars</h2>
+    <p class="card__type">Terrestrial</p>
+    <p class="card__distance">227.9M km from Sun</p>
+    <span class="card__arrow">↗</span>
+  </a>
+
+  <a class="planet-card" id="card-jupiter" href="jupiter.html">
+    <div class="card-sphere-wrap">
+      <div class="card-sphere sphere--jupiter"><div class="card-sphere__spin"></div></div>
+    </div>
+    <p class="card__number">05</p>
+    <h2 class="card__name">Jupiter</h2>
+    <p class="card__type">Gas Giant</p>
+    <p class="card__distance">778.5M km from Sun</p>
+    <span class="card__arrow">↗</span>
+  </a>
+
+  <a class="planet-card" id="card-saturn" href="saturn.html">
+    <div class="card-sphere-wrap">
+      <div class="card-sphere sphere--saturn"><div class="card-sphere__spin"></div></div>
+    </div>
+    <p class="card__number">06</p>
+    <h2 class="card__name">Saturn</h2>
+    <p class="card__type">Gas Giant</p>
+    <p class="card__distance">1.43B km from Sun</p>
+    <span class="card__arrow">↗</span>
+  </a>
+
+  <a class="planet-card" id="card-uranus" href="uranus.html">
+    <div class="card-sphere-wrap">
+      <div class="card-sphere sphere--uranus"><div class="card-sphere__spin"></div></div>
+    </div>
+    <p class="card__number">07</p>
+    <h2 class="card__name">Uranus</h2>
+    <p class="card__type">Ice Giant</p>
+    <p class="card__distance">2.87B km from Sun</p>
+    <span class="card__arrow">↗</span>
+  </a>
+
+  <a class="planet-card" id="card-neptune" href="neptune.html">
+    <div class="card-sphere-wrap">
+      <div class="card-sphere sphere--neptune"><div class="card-sphere__spin"></div></div>
+    </div>
+    <p class="card__number">08</p>
+    <h2 class="card__name">Neptune</h2>
+    <p class="card__type">Ice Giant</p>
+    <p class="card__distance">4.50B km from Sun</p>
+    <span class="card__arrow">↗</span>
+  </a>
+
+</section>
+
+<div class="stats-strip">
+  <div class="stat"><div class="stat__val">8</div><div class="stat__label">Planets</div></div>
+  <div class="stat"><div class="stat__val">1</div><div class="stat__label">Star</div></div>
+  <div class="stat"><div class="stat__val">290+</div><div class="stat__label">Known Moons</div></div>
+  <div class="stat"><div class="stat__val">4.6B</div><div class="stat__label">Years Old</div></div>
+</div>
+
+</body>
+</html>

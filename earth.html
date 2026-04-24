@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Earth — Explorers of the Void</title>
+<link rel="stylesheet" href="../shared.css">
+<link rel="stylesheet" href="../planet-page.css">
+<style>
+/* ── BASE THEME ────────────────────────────────────────────── */
+body {
+  background-color: #000000; /* Pure black background */
+  color: #ffffff;
+  margin: 0;
+  overflow-x: hidden;
+  font-family: sans-serif;
+}
+
+/* ── NAV UPDATES ───────────────────────────────────────────── */
+.topnav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 40px;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+
+.topnav__logo {
+  text-decoration: none;
+  color: white;
+  font-weight: bold;
+  font-family: var(--font-hd);
+}
+
+.topnav__logo span { color: #4ab8ff; }
+
+.topnav__back {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  color: #888;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  transition: color 0.3s;
+}
+
+.topnav__back:hover { color: #fff; }
+.topnav__back svg { width: 14px; height: 14px; }
+
+/* ── PLANET VISUAL ─────────────────────────────────────────── */
+.p-hero__stage {
+  padding: 60px 0;
+  display: flex;
+  justify-content: center;
+  perspective: 1000px;
+}
+
+.planet {
+  width: 310px; height: 310px;
+  border-radius: 50%;
+  position: relative;
+  background: radial-gradient(circle at 35% 32%, #4ab8ff 0%, #1464c8 28%, #0a3e80 50%, #1a8840 67%, #0a4a20 100%);
+  box-shadow: inset -54px -40px 100px rgba(0,0,0,.6), 
+              inset 27px 20px 68px rgba(90,190,255,.2),
+              0 0 140px rgba(74, 184, 255, 0.15);
+  animation: float 6s ease-in-out infinite;
+}
+
+.planet::after {
+  content: '';
+  position: absolute;
+  inset: -20%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(60,150,255,0.15) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.planet__spin {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  overflow: hidden;
+}
+
+.planet__spin::before {
+  content: '';
+  position: absolute;
+  inset: -50%;
+  background: repeating-linear-gradient(75deg, transparent 0%, transparent 20%, rgba(255,255,255,0.04) 20%, rgba(255,255,255,0.04) 24%);
+  animation: spin 20s linear infinite;
+}
+
+/* ── INFO & BENTO ──────────────────────────────────────────── */
+.p-info {
+  max-width: 800px;
+  margin: 0 auto;
+  text-align: center;
+  padding: 0 20px;
+}
+
+.p-info__number {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: #4ab8ff;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+}
+
+.p-info__name {
+  font-family: var(--font-hd);
+  font-size: clamp(48px, 8vw, 80px);
+  margin: 10px 0;
+  letter-spacing: -0.02em;
+}
+
+.p-info__type {
+  color: #888;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.p-info__desc {
+  color: #ccc;
+  line-height: 1.7;
+  font-size: 16px;
+  margin: 30px auto;
+  max-width: 650px;
+}
+
+/* Bento Grid */
+.bento {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 15px;
+  margin-top: 50px;
+}
+
+.bento__cell {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 16px;
+  padding: 24px;
+  text-align: left;
+  transition: transform 0.3s, background 0.3s;
+}
+
+.bento__cell:hover {
+  background: rgba(255,255,255,0.05);
+  transform: translateY(-2px);
+}
+
+.bento__cell--wide { grid-column: span 2; }
+
+.bento__label {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: #888;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  margin-bottom: 8px;
+}
+
+.bento__value {
+  font-family: var(--font-hd);
+  font-size: 24px;
+  color: #fff;
+}
+
+.pills { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.pill {
+  background: rgba(74, 184, 255, 0.1);
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-family: var(--font-mono);
+  color: #4ab8ff;
+  border: 1px solid rgba(74, 184, 255, 0.2);
+}
+
+/* ── QUICK FACTS ───────────────────────────────────────────── */
+.fun-facts {
+  padding: 80px 40px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.fun-facts__title {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: #888;
+  text-transform: uppercase;
+  letter-spacing: 0.3em;
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+.fun-facts__grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 30px;
+}
+
+.fun-fact { text-align: center; }
+.fun-fact__icon { font-size: 24px; margin-bottom: 15px; display: block; }
+.fun-fact__title { font-family: var(--font-hd); font-size: 18px; margin-bottom: 10px; }
+.fun-fact__body { font-size: 14px; color: #999; line-height: 1.5; }
+
+/* ── ANIMATIONS ────────────────────────────────────────────── */
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-15px); }
+}
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* ── FOOTER NAV ────────────────────────────────────────────── */
+.planet-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 60px 40px 100px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.planet-nav__home {
+  text-decoration: none;
+  color: #fff;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  border: 1px solid rgba(255,255,255,0.1);
+  padding: 10px 24px;
+  border-radius: 30px;
+  transition: background 0.3s;
+}
+
+.planet-nav__home:hover { background: rgba(255,255,255,0.05); }
+
+.planet-nav__btn {
+  text-decoration: none;
+  color: #4ab8ff;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+@media (max-width: 800px) {
+  .bento { grid-template-columns: repeat(2, 1fr); }
+  .fun-facts__grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<nav class="topnav">
+  <a class="topnav__logo" href="../index.html">Explorers <span>of the Void</span></a>
+  <a class="topnav__back" href="../index.html">
+    <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 2L4 7l5 5"/></svg>
+    Dashboard
+  </a>
+</nav>
+
+<div class="planet-page">
+  <section class="p-hero">
+    <div class="p-hero__stage">
+      <div class="planet"><div class="planet__spin"></div></div>
+    </div>
+    
+    <div class="p-info">
+      <p class="p-info__number">Planet 03 of 08</p>
+      <h1 class="p-info__name">Earth</h1>
+      <p class="p-info__type">Terrestrial Planet &nbsp;·&nbsp; Our Home</p>
+      <p class="p-info__desc">Our pale blue dot — the only known world to harbour life. Earth's liquid water oceans cover 71% of its surface and regulate climate. A magnetic field shields life from solar radiation, while the ozone layer absorbs harmful UV.</p>
+      
+      <div class="bento">
+        <div class="bento__cell"><div class="bento__label">Distance</div><div class="bento__value">149.6M km</div></div>
+        <div class="bento__cell"><div class="bento__label">Day Length</div><div class="bento__value">23.9h</div></div>
+        <div class="bento__cell"><div class="bento__label">Orbital</div><div class="bento__value">365.2d</div></div>
+        <div class="bento__cell"><div class="bento__label">Moons</div><div class="bento__value">1</div></div>
+        <div class="bento__cell bento__cell--wide">
+          <div class="bento__label">Atmosphere Composition</div>
+          <div class="pills">
+            <span class="pill">Nitrogen 78%</span><span class="pill">Oxygen 21%</span><span class="pill">Argon 0.9%</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="fun-facts">
+    <p class="fun-facts__title">Quick Facts</p>
+    <div class="fun-facts__grid">
+      <div class="fun-fact">
+        <span class="fun-fact__icon">💧</span>
+        <h3 class="fun-fact__title">Liquid Water</h3>
+        <p class="fun-fact__body">Earth is the only known planet with stable liquid water, the key ingredient for all known life.</p>
+      </div>
+      <div class="fun-fact">
+        <span class="fun-fact__icon">🧲</span>
+        <h3 class="fun-fact__title">Magnetic Shield</h3>
+        <p class="fun-fact__body">Our iron core generates a field that deflects solar wind, protecting the atmosphere.</p>
+      </div>
+      <div class="fun-fact">
+        <span class="fun-fact__icon">🌕</span>
+        <h3 class="fun-fact__title">Perfect Moon</h3>
+        <p class="fun-fact__body">The Moon stabilises our axial tilt at 23.5°, preventing wild climate shifts.</p>
+      </div>
+    </div>
+  </section>
+
+  <nav class="planet-nav">
+    <a class="planet-nav__btn" href="venus.html">← VENUS</a>
+    <a class="planet-nav__home" href="../index.html">⬡ DASHBOARD</a>
+    <a class="planet-nav__btn" href="mars.html">MARS →</a>
+  </nav>
+</div>
+
+</body>
+</html>

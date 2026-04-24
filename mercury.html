@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mercury — Explorers of the Void</title>
+<link rel="stylesheet" href="../shared.css">
+<link rel="stylesheet" href="../planet-page.css">
+<style>
+/* ── BASE THEME ────────────────────────────────────────────── */
+body {
+  background-color: #000000; /* Pure black background */
+  color: #ffffff;
+  margin: 0;
+  overflow-x: hidden;
+  font-family: sans-serif; /* Fallback */
+}
+
+/* ── NAV UPDATES ───────────────────────────────────────────── */
+.topnav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 40px;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+
+.topnav__logo {
+  text-decoration: none;
+  color: white;
+  font-weight: bold;
+  font-family: var(--font-hd);
+}
+
+.topnav__logo span { color: #4ab8ff; }
+
+.topnav__back {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  color: #888;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  transition: color 0.3s;
+}
+
+.topnav__back:hover { color: #fff; }
+.topnav__back svg { width: 14px; height: 14px; }
+
+/* ── PLANET VISUAL ─────────────────────────────────────────── */
+.p-hero__stage {
+  padding: 60px 0;
+  display: flex;
+  justify-content: center;
+  perspective: 1000px;
+}
+
+.planet {
+  width: 260px; height: 260px;
+  border-radius: 50%;
+  position: relative;
+  background: radial-gradient(circle at 35% 32%, #d4d4d4 0%, #9a9a9a 38%, #5a5a5a 72%, #202020 100%);
+  box-shadow: inset -45px -32px 80px rgba(0,0,0,.75), 
+              inset 18px 14px 50px rgba(255,255,255,.14),
+              0 0 100px rgba(150,150,150,0.1);
+  animation: float 6s ease-in-out infinite;
+}
+
+.planet::after {
+  content: '';
+  position: absolute;
+  inset: -20%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(180,160,130,.1) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.planet__spin {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  overflow: hidden;
+}
+
+.planet__spin::before {
+  content: '';
+  position: absolute;
+  inset: -50%;
+  background: repeating-linear-gradient(68deg, transparent 0%, transparent 9%, rgba(90,90,90,.05) 9%, rgba(90,90,90,.05) 12%);
+  animation: spin 30s linear infinite;
+}
+
+/* ── INFO & BENTO ──────────────────────────────────────────── */
+.p-info {
+  max-width: 800px;
+  margin: 0 auto;
+  text-align: center;
+  padding: 0 20px;
+}
+
+.p-info__number {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: #4ab8ff;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+}
+
+.p-info__name {
+  font-family: var(--font-hd);
+  font-size: clamp(48px, 8vw, 80px);
+  margin: 10px 0;
+}
+
+.p-info__type {
+  color: #888;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.p-info__desc {
+  color: #ccc;
+  line-height: 1.6;
+  font-size: 16px;
+  margin: 30px auto;
+  max-width: 600px;
+}
+
+/* Bento Grid */
+.bento {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 15px;
+  margin-top: 50px;
+}
+
+.bento__cell {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 16px;
+  padding: 24px;
+  text-align: left;
+}
+
+.bento__cell--wide { grid-column: span 2; }
+
+.bento__label {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: #888;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  margin-bottom: 8px;
+}
+
+.bento__value {
+  font-family: var(--font-hd);
+  font-size: 24px;
+}
+
+.pills { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.pill {
+  background: rgba(255,255,255,0.06);
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-family: var(--font-mono);
+  color: #4ab8ff;
+}
+
+/* ── ANIMATIONS ────────────────────────────────────────────── */
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-15px); }
+}
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* ── FOOTER NAV ────────────────────────────────────────────── */
+.planet-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 80px 40px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.planet-nav__home {
+  text-decoration: none;
+  color: #fff;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  border: 1px solid rgba(255,255,255,0.1);
+  padding: 10px 20px;
+  border-radius: 30px;
+}
+
+.planet-nav__btn {
+  text-decoration: none;
+  color: #4ab8ff;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: bold;
+}
+</style>
+</head>
+<body>
+
+<nav class="topnav">
+  <a class="topnav__logo" href="../index.html">Explorers <span>of the Void</span></a>
+  <a class="topnav__back" href="../index.html">
+    <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 2L4 7l5 5"/></svg>
+    Dashboard
+  </a>
+</nav>
+
+<div class="planet-page">
+  <section class="p-hero">
+    <div class="p-hero__stage">
+      <div class="planet"><div class="planet__spin"></div></div>
+    </div>
+    
+    <div class="p-info">
+      <p class="p-info__number">Planet 01 of 08</p>
+      <h1 class="p-info__name">Mercury</h1>
+      <p class="p-info__type">Terrestrial Planet &nbsp;·&nbsp; Closest to Sun</p>
+      <p class="p-info__desc">Mercury is the smallest planet and the fastest orbiter, completing a lap around the Sun in just 88 Earth days. Surface temperatures swing wildly from −180 °C to 430 °C — the largest thermal range in the solar system.</p>
+      
+      <div class="bento">
+        <div class="bento__cell"><div class="bento__label">Distance</div><div class="bento__value">57.9M km</div></div>
+        <div class="bento__cell"><div class="bento__label">Day Length</div><div class="bento__value">59d</div></div>
+        <div class="bento__cell"><div class="bento__label">Orbital</div><div class="bento__value">88d</div></div>
+        <div class="bento__cell"><div class="bento__label">Moons</div><div class="bento__value">0</div></div>
+        <div class="bento__cell bento__cell--wide">
+          <div class="bento__label">Atmosphere</div>
+          <div class="pills">
+            <span class="pill">Oxygen</span><span class="pill">Sodium</span><span class="pill">Hydrogen</span><span class="pill">Helium</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <nav class="planet-nav">
+    <span style="opacity:.2;font-family:var(--font-mono);font-size:11px;letter-spacing:.18em;">← FIRST WORLD</span>
+    <a class="planet-nav__home" href="../index.html">⬡ DASHBOARD</a>
+    <a class="planet-nav__btn" href="venus.html">VENUS →</a>
+  </nav>
+</div>
+
+</body>
+</html>

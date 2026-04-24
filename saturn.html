@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Saturn — Explorers of the Void</title>
+<link rel="stylesheet" href="../shared.css">
+<link rel="stylesheet" href="../planet-page.css">
+<style>
+/* ── BASE THEME ────────────────────────────────────────────── */
+body {
+  background-color: #000000; /* Pure black background */
+  color: #ffffff;
+  margin: 0;
+  overflow-x: hidden;
+  font-family: sans-serif;
+}
+
+/* ── NAV UPDATES ───────────────────────────────────────────── */
+.topnav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 40px;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+
+.topnav__logo {
+  text-decoration: none;
+  color: white;
+  font-weight: bold;
+  font-family: var(--font-hd);
+}
+
+.topnav__logo span { color: #4ab8ff; }
+
+.topnav__back {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  color: #888;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  transition: color 0.3s;
+}
+
+.topnav__back:hover { color: #fff; }
+.topnav__back svg { width: 14px; height: 14px; }
+
+/* ── PLANET & RING VISUAL ───────────────────────────────────── */
+.p-hero__stage {
+  padding: 80px 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  perspective: 1000px;
+  position: relative;
+}
+
+.planet {
+  width: 290px; height: 290px;
+  border-radius: 50%;
+  position: relative;
+  background: radial-gradient(circle at 35% 32%, #f0e098 0%, #d0a038 28%, #a07828 58%, #6a4c18 100%);
+  box-shadow: inset -50px -38px 96px rgba(0,0,0,.6), 
+              inset 25px 18px 62px rgba(255,225,130,.2),
+              0 0 100px rgba(208, 160, 56, 0.1);
+  animation: float 7s ease-in-out infinite;
+  z-index: 2;
+}
+
+.planet__spin {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  overflow: hidden;
+}
+
+.planet__spin::before {
+  content: '';
+  position: absolute;
+  inset: -50%;
+  background: repeating-linear-gradient(88deg, transparent 0%, transparent 7%, rgba(150,100,25,0.06) 7%, rgba(150,100,25,0.06) 10%);
+  animation: spin 30s linear infinite;
+}
+
+/* Ring wrapper */
+.ring-wrap {
+  position: absolute;
+  width: 520px; height: 520px;
+  pointer-events: none;
+  z-index: 1;
+  animation: float 7s ease-in-out infinite; /* Sync with planet float */
+}
+
+.ring {
+  position: absolute;
+  border-radius: 50%;
+  border-style: solid;
+  top: 50%; left: 50%;
+  transform: translate(-50%,-50%) rotateX(72deg);
+}
+
+.ring--a { width: 468px; height: 468px; border-width: 16px; border-color: rgba(200,165,80,.2); }
+.ring--b { width: 420px; height: 420px; border-width: 10px; border-color: rgba(230,195,105,.15); }
+.ring--c { width: 378px; height: 378px; border-width: 6px;  border-color: rgba(175,140,60,.12); }
+
+/* ── INFO & BENTO ──────────────────────────────────────────── */
+.p-info {
+  max-width: 800px;
+  margin: 0 auto;
+  text-align: center;
+  padding: 0 20px;
+}
+
+.p-info__number {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: #d0a038;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+}
+
+.p-info__name {
+  font-family: var(--font-hd);
+  font-size: clamp(48px, 8vw, 80px);
+  margin: 10px 0;
+  letter-spacing: -0.02em;
+}
+
+.p-info__type {
+  color: #888;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.p-info__desc {
+  color: #ccc;
+  line-height: 1.7;
+  font-size: 16px;
+  margin: 30px auto;
+  max-width: 650px;
+}
+
+/* Bento Grid */
+.bento {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 15px;
+  margin-top: 50px;
+}
+
+.bento__cell {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 16px;
+  padding: 24px;
+  text-align: left;
+  transition: transform 0.3s, background 0.3s;
+}
+
+.bento__cell:hover {
+  background: rgba(255,255,255,0.05);
+  transform: translateY(-2px);
+}
+
+.bento__cell--wide { grid-column: span 2; }
+
+.bento__label {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: #888;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  margin-bottom: 8px;
+}
+
+.bento__value {
+  font-family: var(--font-hd);
+  font-size: 24px;
+  color: #fff;
+}
+
+.pills { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.pill {
+  background: rgba(208, 160, 56, 0.1);
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-family: var(--font-mono);
+  color: #f0e098;
+  border: 1px solid rgba(208, 160, 56, 0.2);
+}
+
+/* ── QUICK FACTS ───────────────────────────────────────────── */
+.fun-facts {
+  padding: 80px 40px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.fun-facts__title {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: #888;
+  text-transform: uppercase;
+  letter-spacing: 0.3em;
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+.fun-facts__grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 30px;
+}
+
+.fun-fact { text-align: center; }
+.fun-fact__icon { font-size: 24px; margin-bottom: 15px; display: block; }
+.fun-fact__title { font-family: var(--font-hd); font-size: 18px; margin-bottom: 10px; }
+.fun-fact__body { font-size: 14px; color: #999; line-height: 1.5; }
+
+/* ── ANIMATIONS ────────────────────────────────────────────── */
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-15px); }
+}
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* ── FOOTER NAV ────────────────────────────────────────────── */
+.planet-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 60px 40px 100px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.planet-nav__home {
+  text-decoration: none;
+  color: #fff;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  border: 1px solid rgba(255,255,255,0.1);
+  padding: 10px 24px;
+  border-radius: 30px;
+}
+
+.planet-nav__btn {
+  text-decoration: none;
+  color: #d0a038;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+@media (max-width: 800px) {
+  .bento { grid-template-columns: repeat(2, 1fr); }
+  .fun-facts__grid { grid-template-columns: 1fr; }
+  .ring-wrap { width: 380px; height: 380px; }
+  .ring--a { width: 340px; height: 340px; }
+  .ring--b { width: 300px; height: 300px; }
+  .ring--c { width: 270px; height: 270px; }
+}
+</style>
+</head>
+<body>
+
+<nav class="topnav">
+  <a class="topnav__logo" href="../index.html">Explorers <span>of the Void</span></a>
+  <a class="topnav__back" href="../index.html">
+    <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 2L4 7l5 5"/></svg>
+    Dashboard
+  </a>
+</nav>
+
+<div class="planet-page">
+  <section class="p-hero">
+    <div class="p-hero__stage">
+      <div class="ring-wrap">
+        <div class="ring ring--a"></div>
+        <div class="ring ring--b"></div>
+        <div class="ring ring--c"></div>
+      </div>
+      <div class="planet"><div class="planet__spin"></div></div>
+    </div>
+    
+    <div class="p-info">
+      <p class="p-info__number">Planet 06 of 08</p>
+      <h1 class="p-info__name">Saturn</h1>
+      <p class="p-info__type">Gas Giant &nbsp;·&nbsp; Lord of the Rings</p>
+      <p class="p-info__desc">Saturn's ring system spans 282,000 km but is incredibly thin. It is the only planet in the solar system less dense than water. Its moon Titan has liquid methane lakes and a thick atmosphere, making it a key search site for alien life.</p>
+      
+      <div class="bento">
+        <div class="bento__cell"><div class="bento__label">Distance</div><div class="bento__value">1.43B km</div></div>
+        <div class="bento__cell"><div class="bento__label">Day Length</div><div class="bento__value">10.7h</div></div>
+        <div class="bento__cell"><div class="bento__label">Orbital</div><div class="bento__value">29.5y</div></div>
+        <div class="bento__cell"><div class="bento__label">Moons</div><div class="bento__value">146</div></div>
+        <div class="bento__cell bento__cell--wide">
+          <div class="bento__label">Atmosphere Composition</div>
+          <div class="pills">
+            <span class="pill">96% Hydrogen</span><span class="pill">3% Helium</span><span class="pill">Methane</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="fun-facts">
+    <p class="fun-facts__title">Quick Facts</p>
+    <div class="fun-facts__grid">
+      <div class="fun-fact">
+        <span class="fun-fact__icon">💍</span>
+        <h3 class="fun-fact__title">Vanishing Rings</h3>
+        <p class="fun-fact__body">Saturn's rings are raining onto the planet and may dissolve entirely within 100 million years.</p>
+      </div>
+      <div class="fun-fact">
+        <span class="fun-fact__icon">🪐</span>
+        <h3 class="fun-fact__title">Low Density</h3>
+        <p class="fun-fact__body">Saturn is so light it would float in a giant bathtub of water—the only planet that can do so.</p>
+      </div>
+      <div class="fun-fact">
+        <span class="fun-fact__icon">🌊</span>
+        <h3 class="fun-fact__title">Titan's Seas</h3>
+        <p class="fun-fact__body">Moon Titan has liquid methane seas and rainfall, forming an alien hydrological cycle.</p>
+      </div>
+    </div>
+  </section>
+
+  <nav class="planet-nav">
+    <a class="planet-nav__btn" href="jupiter.html">← JUPITER</a>
+    <a class="planet-nav__home" href="../index.html">⬡ DASHBOARD</a>
+    <a class="planet-nav__btn" href="uranus.html">URANUS →</a>
+  </nav>
+</div>
+
+</body>
+</html>

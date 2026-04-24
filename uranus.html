@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Uranus — Explorers of the Void</title>
+<link rel="stylesheet" href="../shared.css">
+<link rel="stylesheet" href="../planet-page.css">
+<style>
+/* ── BASE THEME ────────────────────────────────────────────── */
+body {
+  background-color: #000000;
+  color: #ffffff;
+  margin: 0;
+  overflow-x: hidden;
+  font-family: sans-serif;
+}
+
+/* ── NAV UPDATES ───────────────────────────────────────────── */
+.topnav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 40px;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+
+.topnav__logo {
+  text-decoration: none;
+  color: white;
+  font-weight: bold;
+  font-family: var(--font-hd);
+}
+
+.topnav__logo span { color: #4ab8ff; }
+
+.topnav__back {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  color: #888;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  transition: color 0.3s;
+}
+
+.topnav__back:hover { color: #fff; }
+.topnav__back svg { width: 14px; height: 14px; }
+
+/* ── PLANET & RING VISUAL ───────────────────────────────────── */
+.p-hero__stage {
+  padding: 80px 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  perspective: 1000px;
+  position: relative;
+}
+
+.planet {
+  width: 285px; height: 285px;
+  border-radius: 50%;
+  position: relative;
+  background: radial-gradient(circle at 35% 32%, #a8f0f0 0%, #48c0d0 38%, #1880a0 68%, #083848 100%);
+  box-shadow: inset -49px -37px 92px rgba(0,0,0,.62), 
+              inset 24px 18px 62px rgba(110,225,235,.2),
+              0 0 100px rgba(72, 192, 208, 0.1);
+  animation: float 7.5s ease-in-out infinite;
+  z-index: 2;
+}
+
+.planet__spin {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  overflow: hidden;
+}
+
+.planet__spin::before {
+  content: '';
+  position: absolute;
+  inset: -50%;
+  background: repeating-linear-gradient(90deg, transparent 0%, transparent 15%, rgba(70,185,210,0.05) 15%, rgba(70,185,210,0.05) 19%);
+  animation: spin 35s linear infinite;
+}
+
+/* Tilted Vertical Rings */
+.ring-wrap {
+  position: absolute;
+  width: 370px; height: 370px;
+  pointer-events: none;
+  z-index: 1;
+  animation: float 7.5s ease-in-out infinite;
+}
+
+.ring {
+  position: absolute;
+  border-radius: 50%;
+  border-style: solid;
+  top: 50%; left: 50%;
+  /* Uranus rotates on its side, so rings are vertical */
+  transform: translate(-50%,-50%) rotateY(80deg);
+}
+
+.ring--a { width: 340px; height: 340px; border-width: 10px; border-color: rgba(120,220,230,0.12); }
+.ring--b { width: 308px; height: 308px; border-width: 6px;  border-color: rgba(150,235,240,0.08); }
+
+/* ── INFO & BENTO ──────────────────────────────────────────── */
+.p-info {
+  max-width: 800px;
+  margin: 0 auto;
+  text-align: center;
+  padding: 0 20px;
+}
+
+.p-info__number {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: #48c0d0; /* Cyan Uranus accent */
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+}
+
+.p-info__name {
+  font-family: var(--font-hd);
+  font-size: clamp(48px, 8vw, 80px);
+  margin: 10px 0;
+  letter-spacing: -0.02em;
+}
+
+.p-info__type {
+  color: #888;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.p-info__desc {
+  color: #ccc;
+  line-height: 1.7;
+  font-size: 16px;
+  margin: 30px auto;
+  max-width: 650px;
+}
+
+.bento {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 15px;
+  margin-top: 50px;
+}
+
+.bento__cell {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 16px;
+  padding: 24px;
+  text-align: left;
+  transition: transform 0.3s, background 0.3s;
+}
+
+.bento__cell:hover {
+  background: rgba(255,255,255,0.05);
+  transform: translateY(-2px);
+}
+
+.bento__cell--wide { grid-column: span 2; }
+
+.bento__label {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: #888;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  margin-bottom: 8px;
+}
+
+.bento__value {
+  font-family: var(--font-hd);
+  font-size: 24px;
+  color: #fff;
+}
+
+.pills { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.pill {
+  background: rgba(72, 192, 208, 0.1);
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-family: var(--font-mono);
+  color: #a8f0f0;
+  border: 1px solid rgba(72, 192, 208, 0.2);
+}
+
+/* ── QUICK FACTS ───────────────────────────────────────────── */
+.fun-facts {
+  padding: 80px 40px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.fun-facts__title {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: #888;
+  text-transform: uppercase;
+  letter-spacing: 0.3em;
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+.fun-facts__grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 30px;
+}
+
+.fun-fact { text-align: center; }
+.fun-fact__icon { font-size: 24px; margin-bottom: 15px; display: block; }
+.fun-fact__title { font-family: var(--font-hd); font-size: 18px; margin-bottom: 10px; }
+.fun-fact__body { font-size: 14px; color: #999; line-height: 1.5; }
+
+/* ── ANIMATIONS ────────────────────────────────────────────── */
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-15px); }
+}
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* ── FOOTER NAV ────────────────────────────────────────────── */
+.planet-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 60px 40px 100px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.planet-nav__home {
+  text-decoration: none;
+  color: #fff;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  border: 1px solid rgba(255,255,255,0.1);
+  padding: 10px 24px;
+  border-radius: 30px;
+}
+
+.planet-nav__btn {
+  text-decoration: none;
+  color: #48c0d0;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+@media (max-width: 800px) {
+  .bento { grid-template-columns: repeat(2, 1fr); }
+  .fun-facts__grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<nav class="topnav">
+  <a class="topnav__logo" href="../index.html">Explorers <span>of the Void</span></a>
+  <a class="topnav__back" href="../index.html">
+    <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 2L4 7l5 5"/></svg>
+    Dashboard
+  </a>
+</nav>
+
+<div class="planet-page">
+  <section class="p-hero">
+    <div class="p-hero__stage">
+      <div class="ring-wrap">
+        <div class="ring ring--a"></div>
+        <div class="ring ring--b"></div>
+      </div>
+      <div class="planet"><div class="planet__spin"></div></div>
+    </div>
+    
+    <div class="p-info">
+      <p class="p-info__number">Planet 07 of 08</p>
+      <h1 class="p-info__name">Uranus</h1>
+      <p class="p-info__type">Ice Giant &nbsp;·&nbsp; The Tilted World</p>
+      <p class="p-info__desc">Uranus orbits the Sun rolling on its side — its axial tilt of 98° results in extreme 42-year seasons of light and dark. It is the coldest planetary atmosphere in the solar system, with methane clouds giving it its distinct cyan hue.</p>
+      
+      <div class="bento">
+        <div class="bento__cell"><div class="bento__label">Distance</div><div class="bento__value">2.87B km</div></div>
+        <div class="bento__cell"><div class="bento__label">Day Length</div><div class="bento__value">17.2h</div></div>
+        <div class="bento__cell"><div class="bento__label">Orbital</div><div class="bento__value">84y</div></div>
+        <div class="bento__cell"><div class="bento__label">Moons</div><div class="bento__value">28</div></div>
+        <div class="bento__cell bento__cell--wide">
+          <div class="bento__label">Atmosphere Composition</div>
+          <div class="pills">
+            <span class="pill">Hydrogen 83%</span><span class="pill">Helium 15%</span><span class="pill">Methane 2.3%</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="fun-facts">
+    <p class="fun-facts__title">Quick Facts</p>
+    <div class="fun-facts__grid">
+      <div class="fun-fact">
+        <span class="fun-fact__icon">↔️</span>
+        <h3 class="fun-fact__title">Sideways Orbit</h3>
+        <p class="fun-fact__body">Likely due to a massive collision, Uranus rolls around the Sun on its side instead of spinning upright.</p>
+      </div>
+      <div class="fun-fact">
+        <span class="fun-fact__icon">🥶</span>
+        <h3 class="fun-fact__title">Coldest Peak</h3>
+        <p class="fun-fact__body">At −224 °C, it holds the record for the coldest atmosphere, even colder than Neptune which is further away.</p>
+      </div>
+      <div class="fun-fact">
+        <span class="fun-fact__icon">💎</span>
+        <h3 class="fun-fact__title">Diamond Rain</h3>
+        <p class="fun-fact__body">Extreme pressure inside the planet likely crushes carbon into diamonds that rain through the mantle.</p>
+      </div>
+    </div>
+  </section>
+
+  <nav class="planet-nav">
+    <a class="planet-nav__btn" href="saturn.html">← SATURN</a>
+    <a class="planet-nav__home" href="../index.html">⬡ DASHBOARD</a>
+    <a class="planet-nav__btn" href="neptune.html">NEPTUNE →</a>
+  </nav>
+</div>
+
+</body>
+</html>
